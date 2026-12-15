@@ -1,21 +1,52 @@
 // Every page on the hub. Each function returns { path, file, html }.
 
 import { layout } from './layout.mjs';
-import { esc, heading, paysFor, screenshot, supportButton, supportOptions } from './parts.mjs';
+import { esc, heading, listText, paysFor, screenshot, supportButton, supportOptions } from './parts.mjs';
 
 const toolData = (cfg) => ({
   tools: Object.fromEntries(cfg.tools.map((t) => [t.id, { name: t.name, thanks_text: t.thanks_text }])),
 });
 
+const building = (tool) => tool.stage === 'building';
+// "Why I built it" for a tool people can use, "Why I'm building it" for one in progress.
+const whyTitle = (tool) => (building(tool) ? 'Why I\'m building it' : 'Why I built it');
+
+/** The main way in: the tool itself, else its code on GitHub. */
+function openLink(tool, cls = 'btn pay') {
+  if (tool.url) return `<a class="${cls}" href="${esc(tool.url)}">Open ${esc(tool.name)}</a>`;
+  if (tool.repo) return `<a class="${cls}" href="${esc(tool.repo)}">Get ${esc(tool.name)} on GitHub</a>`;
+  return '';
+}
+
+/** The small labels over a card's title: its status, private, and draft (while Jason checks it). */
+function labels(tool) {
+  const out = [];
+  if (tool.status) out.push(`<span class="status${building(tool) ? ' building' : ''}">${esc(tool.status)}</span>`);
+  if (tool.private) out.push('<span class="status private">Private for now</span>');
+  if (tool.draft) out.push('<span class="ph">draft</span>');
+  return out.length ? `<p class="labels">${out.join(' ')}</p>` : '';
+}
+
+/** The card's picture: the screenshot, or the name on a dark tile until there is one. */
+function cardImage(tool) {
+  return tool.screenshot
+    ? screenshot(tool, 'card-image')
+    : `<div class="card-image blank" aria-hidden="true"><span>${esc(tool.name)}</span></div>`;
+}
+
 function toolCard(tool) {
-  return `<article class="tool-card">
-  ${screenshot(tool, 'card-image')}
+  const more = tool.page
+    ? `<a href="/tools/${esc(tool.id)}/">${esc(whyTitle(tool).replace(/ it$/, ` ${tool.name}`))}</a>`
+    : '';
+  return `<article class="tool-card${building(tool) ? ' is-building' : ''}">
+  ${cardImage(tool)}
   <div class="card-body">
+    ${labels(tool)}
     <h3 class="card-title">${esc(tool.name)}</h3>
     ${tool.description ? `<p class="card-excerpt">${esc(tool.description)}</p>` : ''}
     <p class="card-links">
-      <a class="btn pay" href="${esc(tool.url)}">Open ${esc(tool.name)}</a>
-      ${tool.page ? `<a href="/tools/${esc(tool.id)}/">More about ${esc(tool.name)}</a>` : ''}
+      ${openLink(tool)}
+      ${more}
     </p>
   </div>
 </article>`;
@@ -39,14 +70,23 @@ function homeHero(cfg) {
 export function homePage(cfg) {
   const { brand } = cfg;
   const listed = cfg.tools.filter((t) => t.listed); // `listed: false` sites use the widget but aren't tools
+  const ready = listed.filter((t) => !building(t));
+  const inProgress = listed.filter(building);
   const body = `
 <section id="tools" aria-labelledby="tools-title">
-  ${heading('Tools', 'tools-title')}
-  ${listed.length
-    ? `<div class="tool-grid">${listed.map(toolCard).join('\n')}</div>`
+  ${heading('Tools you can use', 'tools-title')}
+  ${ready.length
+    ? `<div class="tool-grid">${ready.map(toolCard).join('\n')}</div>`
     : '<p>The first tools are on their way.</p>'}
 </section>
-
+${inProgress.length ? `
+<section id="building" aria-labelledby="building-title">
+  ${heading('What I\'m building', 'building-title')}
+  <p class="section-intro">Works in progress. Some are private for now, so there's no code to look at yet,
+  but each one says what it is and why I'm building it.</p>
+  <div class="tool-grid">${inProgress.map(toolCard).join('\n')}</div>
+</section>
+` : ''}
 <section id="support" aria-labelledby="support-title">
   ${heading('Support the tools', 'support-title')}
   <div class="card-panel">
@@ -61,7 +101,7 @@ export function homePage(cfg) {
     html: layout(cfg, {
       title: cfg.site.title,
       section: 'Home',
-      description: `Free tools by ${brand.name}, with no watermarks or locked features, and an optional way to leave a tip.`,
+      description: `Free tools and works in progress by ${brand.name}: what each one is, why I built it, and an optional way to leave a tip.`,
       path: '/',
       hero: homeHero(cfg),
       body,
@@ -96,14 +136,22 @@ export function supportPage(cfg, qr) {
 }
 
 export function toolPage(cfg, tool) {
-  const body = `
-<p class="crumbs"><a href="/#tools">All tools</a></p>
-<div class="card-panel">
-  ${tool.description ? `<p class="lead">${esc(tool.description)}</p>` : ''}
-  ${screenshot(tool)}
-  <p><a class="btn pay" href="${esc(tool.url)}">Open ${esc(tool.name)}</a></p>
-</div>
-
+  const crumbs = building(tool)
+    ? '<a href="/#building">Everything I\'m building</a>'
+    : '<a href="/#tools">All tools</a>';
+  const links = [openLink(tool)];
+  // A live tool with public code links to both.
+  if (tool.url && tool.repo) links.push(`<a class="btn" href="${esc(tool.repo)}">The code on GitHub</a>`);
+  const linkRow = links.filter(Boolean).join(' ');
+  const why = tool.why.length ? `
+<section aria-labelledby="why-title">
+  ${heading(whyTitle(tool), 'why-title')}
+  <div class="card-panel why">
+    ${tool.why.map((p) => `<p>${esc(p)}</p>`).join('\n    ')}
+  </div>
+</section>` : '';
+  // Only a tool people can use asks for tips; a work in progress just explains itself.
+  const support = building(tool) ? '' : `
 <section aria-labelledby="support-title">
   ${heading(`Support ${tool.name}`, 'support-title')}
   <div class="card-panel">
@@ -112,17 +160,29 @@ export function toolPage(cfg, tool) {
     ${supportButton(tool.id)}
   </div>
 </section>`;
+  const body = `
+<p class="crumbs">${crumbs}</p>
+<div class="card-panel">
+  ${labels(tool)}
+  ${tool.description ? `<p class="lead">${esc(tool.description)}</p>` : ''}
+  ${tool.tech.length ? `<p class="tech">Built with ${esc(listText(tool.tech))}</p>` : ''}
+  ${screenshot(tool)}
+  ${linkRow ? `<p class="link-row">${linkRow}</p>` : ''}
+</div>
+${why}
+${support}`;
   return {
     path: `/tools/${tool.id}/`,
     file: `tools/${tool.id}/index.html`,
     html: layout(cfg, {
       title: tool.name,
-      section: 'Tools',
+      section: building(tool) ? 'Building' : 'Tools',
       description: tool.description || `${tool.name}, a free tool by ${cfg.brand.name}.`,
       path: `/tools/${tool.id}/`,
       body,
       script: '/hub.js',
-      widget: { tool: tool.id },
+      // The big Support button opens the widget; a work in progress has none.
+      widget: building(tool) ? undefined : { tool: tool.id },
     }),
   };
 }

@@ -32,9 +32,9 @@ brand:
   also_known_as: [Palamedes, Toiletduck]
   # The short intro at the top of the hub's home page.
   intro: >-
-    I've been writing code for more than 40 years, and I make small, free
-    tools for problems I run into myself. They stay free, with no
-    watermarks and nothing locked.
+    I've been writing code for more than 40 years, and I build things for
+    problems I run into myself. The tools below are free, with no watermarks
+    and nothing locked. Under them is what I'm building now, and why.
   about_url: https://randomstringofwords.com/about/
   blog_url: https://randomstringofwords.com/
   # Photos from the images/ folder: the portrait at the top of the home page
@@ -81,52 +81,423 @@ thanks:
   fade_seconds: 12    # how long it stays before fading out
   message: Glad it worked! If this tool helped, you can leave a tip.
 
-# ── Your tools ───────────────────────────────────────────────────────────
+# ── Your tools and projects ──────────────────────────────────────────────
 #  id:          short, permanent name used in the widget's script tag and
 #               in Stripe (lowercase letters, numbers and dashes). Don't
 #               change it once a tool uses it; change `name` instead.
 #  name:        what people see. Rename freely.
-#  url:         where people open or download the tool.
-#  screenshot:  an image in the screenshots/ folder (optional).
-#  page:        true gives the tool its own page at /tools/<id>/.
-#  thanks_text: optional wording for this tool's support panel and
-#               thank-you note.
-#  listed:      false keeps it off the home page's tool grid. For a site
-#               that uses the widget but isn't a tool, like the blog.
+#  stage:       ready (people can use it now: "Tools you can use") or
+#               building (in progress: "What I'm building"). Default ready.
+#  url:         where people open or download it. A ready tool needs a url
+#               or a repo.
+#  repo:        its code on GitHub, when that's public.
+#  private:     true when the code isn't public yet. The card says so, and
+#               there's no repo link.
+#  status:      a short label over the name, like "Free and open source".
+#  description: a sentence or two for the card.
+#  why:         why you built it, shown on its page. Leave a blank line
+#               between paragraphs.
+#  tech:        what it's built with, as a list: [Python, llama.cpp].
+#  screenshot:  an image in the screenshots/ folder (optional). Without one,
+#               the card shows the name on a dark tile.
+#  page:        true gives it its own page at /tools/<id>/.
+#  thanks_text: optional wording for its support panel and thank-you note.
+#  listed:      false keeps it off the home page. For a site that uses the
+#               widget but isn't a project.
+#  draft:       true while the text is a draft for Jason to check. It shows
+#               a "draft" badge, and the live site refuses to build with it.
 tools:
   - id: coin-depth-mapper
     name: Relief Depth Studio
+    stage: building
+    private: true
+    status: In progress
     description: >-
       Turns a picture of a coin, medallion or relief into a smooth depth map
       for 3D deep-relief laser engraving. Runs on your own computer.
-    url: https://github.com/palamedes/coin-depth-mapper
+    why: >-
+      I engrave on a fiber laser, and deep 3D relief (a coin or a medallion
+      you can feel with your thumb) only looks as good as the depth map behind
+      it. Making those by hand is slow and fiddly.
+
+      So this does it from a photo, using the newest depth models on my own
+      graphics card, and smooths the result until it's clean enough to engrave.
+    tech: [TypeScript, Depth Anything 3, Marigold]
     screenshot: coin-depth-mapper.webp
     page: true
+    draft: true
     thanks_text: >-
       Glad the depth map came out! If Relief Depth Studio saved you some
       time, you can leave a tip.
 
   - id: digthru
     name: Dig Through the Earth
+    status: Free, in your browser
     description: >-
       Drop a pin anywhere on Earth, dig straight through the center of the
       planet, and see where you'd come out on the other side.
     url: https://digthru.to/
+    why: >-
+      Every kid has asked what happens if you dig straight down. Most of us
+      were told "China", and for most of us that's wrong.
+
+      I wanted a page that answers it properly: where you'd really come out,
+      what your own state looks like flipped onto the other side of the world,
+      and what you'd dig through on the way.
+    tech: [Astro, MapLibre, Three.js]
     screenshot: digthru.webp
     page: true
+    draft: true
     thanks_text: >-
       Glad you made it through! If digthru.to was worth the dig, you can
       leave a tip.
 
-  # The blog. It uses the widget but isn't a tool, so it gets no card.
+  - id: media-downloader
+    name: Media Downloader
+    status: Free and open source
+    description: >-
+      Save video or audio from YouTube, Facebook, TikTok and 1,000+ other
+      sites, at the quality you pick. Runs on your own computer.
+    repo: https://github.com/palamedes/media-downloader
+    why: >-
+      I kept needing to save a video or pull the audio out of one, and every
+      downloader website is a minefield of ads and fake download buttons.
+
+      yt-dlp already does the hard part. This puts a simple page on top of it
+      that runs on my own machine and tells me exactly what I'll get before I
+      download it.
+    tech: [Python, yt-dlp, FFmpeg, Whisper]
+    page: true
+    draft: true
+
+  - id: vtube
+    name: vtube
+    status: Free and open source
+    description: >-
+      Be a cartoon on camera in your own voice. An iPhone, a webcam or just
+      your microphone drives the character, live in OBS or from recorded takes.
+    repo: https://github.com/palamedes/vtube
+    why: >-
+      I wanted to record news reads and book readings on video without my
+      face being the show, and without handing my voice to an AI.
+
+      The phone measures my face, a cartoon does the performing, and every
+      word is still really me. No AI voice, and no AI-generated face.
+    tech: [TypeScript, Python, MediaPipe, OBS]
+    page: true
+    draft: true
+
+  - id: voice
+    name: Voice
+    status: Free and open source
+    description: >-
+      Turns a blog post into audio of you reading it, from a 10 to 15 second
+      clip of your voice. Runs entirely on your own graphics card.
+    repo: https://github.com/palamedes/voice
+    why: >-
+      Posts on my blog can be read aloud, and I wanted that to be my voice,
+      not a stock narrator. I don't always have time to record every post
+      myself.
+
+      This clones my voice from a short clip and reads the post, laughs and
+      sighs included, without uploading anything anywhere.
+    tech: [Python, Breeze TTS 2, IndexTTS-2]
+    page: true
+    draft: true
+
+  - id: talker
+    name: Talker
+    status: Free and open source
+    description: >-
+      One photo and one audio clip in, a lip-synced talking-head video out,
+      on an ordinary 16 GB gaming graphics card.
+    repo: https://github.com/palamedes/talker
+    why: >-
+      I wanted talking-head video from a single photo and a voice track,
+      without sending anyone's face to somebody else's cloud.
+
+      The model was built for datacenter hardware and was never meant to run
+      on a 16 GB card. Making it fit was half the fun.
+    tech: [Python, PyTorch, LongCat-Video-Avatar]
+    page: true
+    draft: true
+
+  - id: ai-scribe
+    name: AI Scribe
+    status: Free and open source
+    description: >-
+      Drafts blog posts and stories in your own voice with an AI model on
+      your own computer. No account, and nothing you write leaves it.
+    repo: https://github.com/palamedes/ai-scribe
+    why: >-
+      I've written a lot over the years, and I wanted to see whether a local
+      model could draft something that sounds like me instead of like every
+      other chatbot.
+
+      It learns from a few of my own posts, runs on my own graphics card, and
+      never sends a word of it anywhere.
+    tech: [Python, llama.cpp]
+    page: true
+    draft: true
+
+  - id: ai-less
+    name: ai-less
+    status: Free and open source
+    description: >-
+      Scores how AI-written an article reads, shows which sentences give it
+      away, and helps you rewrite it so it reads human.
+    repo: https://github.com/palamedes/ai-less
+    why: >-
+      AI-written text has tells, and readers notice them even when they
+      can't say why.
+
+      I built this to see those tells for myself. Then it either rewrites the
+      article, or interviews me section by section so the final words are
+      really mine.
+    tech: [TypeScript, Node.js, Claude]
+    page: true
+    draft: true
+
+  - id: cardinal
+    name: Cardinal AI
+    status: Free and open source
+    description: >-
+      A Kanban board where dragging a card to In Progress hands the task to
+      an AI agent, which does the work and opens a pull request.
+    repo: https://github.com/palamedes/cardinal
+    why: >-
+      I lead a team of developers for a living, and I wanted to find out how
+      far AI agents can go as teammates.
+
+      The board is the whole interface: write the card, drag it, answer its
+      questions, review the pull request. You never leave the board.
+    tech: [Ruby, Claude Code, GitHub]
+    page: true
+    draft: true
+
+  - id: cage
+    name: cage
+    status: Free and open source
+    description: >-
+      Runs Claude Code with full autonomy inside a throwaway Docker
+      container, so it works on a copy and never touches your machine.
+    repo: https://github.com/palamedes/cage
+    why: >-
+      I wanted to let an AI agent run without asking permission for every
+      command, but not on my actual computer.
+
+      cage gives it a disposable copy of the project in a container. The work
+      gets out through git, and the worst it can wreck is the copy.
+    tech: [Shell, Docker, Claude Code]
+    page: true
+    draft: true
+
+  - id: home-camera-system
+    name: Sentry
+    status: Free and open source
+    description: >-
+      A self-hosted camera system: it finds the cameras on your network,
+      streams them live and keeps a rolling recording you can scrub back
+      through.
+    repo: https://github.com/palamedes/home-camera-system
+    why: >-
+      I wanted my cameras on my own server, not in somebody's cloud with a
+      monthly subscription attached.
+
+      Sentry finds them, streams them live in a browser and keeps a rolling
+      recording on my own disks. No account, and nothing leaves the house.
+    tech: [Python, FastAPI, go2rtc, FFmpeg]
+    page: true
+    draft: true
+
+  - id: crypto-bot
+    name: Crypto Bot Simulator
+    status: Free and open source
+    description: >-
+      Paper-money trading bots on real Coinbase prices, to find out honestly
+      whether a strategy beats a coin flip or just holding. No real orders.
+    repo: https://github.com/palamedes/crypto-bot
+    why: >-
+      Everybody online has a trading bot that supposedly can't lose. I wanted
+      to find out honestly whether any strategy beats a coin flip, or just
+      holding the coin.
+
+      So the bots trade play money on real prices, and every number behind
+      every verdict is right there to check. No real money until something
+      earns it.
+    tech: [Python, scikit-learn, Coinbase]
+    page: true
+    draft: true
+
+  - id: music-widget
+    name: Music Widget
+    status: Free and open source
+    description: >-
+      Your DI.FM and RadioTunes favorites on the KDE Plasma desktop, with
+      media keys, so you don't need their websites open in a tab.
+    repo: https://github.com/palamedes/music-widget
+    why: >-
+      I listen to DI.FM while I work, and I got tired of keeping a browser
+      tab open just for the music.
+
+      Now my favorites sit right on the desktop, and my keyboard's media keys
+      run them.
+    tech: [QML, Python, mpv]
+    screenshot: music-widget.webp
+    page: true
+    draft: true
+
+  - id: voxd
+    name: VOXD
+    status: My fork of VOXD
+    description: >-
+      Voice typing for Linux. My fork adds a custom vocabulary for the words
+      it keeps getting wrong, click-to-record and a few fixes.
+    repo: https://github.com/palamedes/voxd
+    why: >-
+      A lot of what I write starts out spoken, and VOXD is the Linux
+      dictation app I use for it.
+
+      I forked it to teach it the names it kept mangling and to fix a few
+      things that bugged me. All the credit for VOXD itself goes to its
+      author.
+    tech: [Python, Whisper]
+    page: true
+    draft: true
+
+  - id: screeps
+    name: "Screeps: Skaven"
+    status: Just for fun
+    description: >-
+      My bot army for Screeps, the strategy game you play by writing code,
+      themed on the Skaven from Warhammer.
+    repo: https://github.com/palamedes/screeps
+    why: >-
+      Screeps is a strategy game you play by writing code, and the Skaven are
+      my favorite Warhammer race.
+
+      This is me learning the game. Squeak-squeak.
+    tech: [JavaScript]
+    page: true
+    draft: true
+
+  # The blog. It also uses the widget (data-tool="rsow").
   - id: rsow
     name: Random String of Words
+    status: My blog
+    description: >-
+      My blog: ideas, reflections and the occasional strong opinion, with six
+      designs to switch between and posts read aloud in my own voice.
     url: https://randomstringofwords.com/
-    listed: false
+    repo: https://github.com/palamedes/RSOW
+    why: >-
+      I've always needed somewhere to put what I think, and my own site beats
+      somebody else's platform.
+
+      It's also my playground. Most of the tools here started as something I
+      wanted for the blog: the narration, the word notes, the games and the
+      six designs you can switch between.
+    tech: [Jekyll, Ruby, SCSS]
+    screenshot: rsow.webp
+    page: true
+    draft: true
     thanks_text: >-
       No ads, no paywall and no sponsors telling me what to say. If something
       here made you think, laugh or yell at your screen, you can leave a tip.
       It keeps the blog running and the opinions coming.
+
+  - id: support-hub
+    name: Jason Ellis Builds
+    status: This site
+    description: >-
+      This site, plus the small Support button my tools share: one quiet,
+      optional way to leave a tip.
+    repo: https://github.com/palamedes/support-hub
+    why: >-
+      I make a lot of free tools, and I wanted one quiet way for people to
+      say thanks, without ads, nagging or anything locked.
+
+      Now it's also where I keep everything I'm building, and why.
+    tech: [JavaScript, Node.js]
+    page: true
+    draft: true
+
+  - id: mapmaker
+    name: MapMaker
+    stage: building
+    private: true
+    status: In progress
+    description: >-
+      Turns any place on Earth into laser-ready layers for a stacked relief
+      map, with deeper water revealed on each sheet below.
+    why: >-
+      Layered relief maps are one of the things I make in my shop, and
+      drawing every layer by hand takes forever.
+
+      Type in a town (mine is Oriental, North Carolina), frame it, pick the
+      material, and out come the sheets, ready to cut, from a coaster up to a
+      wall panel.
+    tech: [Python, OpenStreetMap]
+    screenshot: mapmaker.webp
+    page: true
+    draft: true
+
+  - id: ebay-listing-tool
+    name: Listing Studio
+    stage: building
+    private: true
+    status: In progress
+    description: >-
+      One folder per item: photos and notes go in, and a researched, written,
+      priced listing for eBay or Etsy comes out.
+    why: >-
+      It started with two Black Forest cuckoo clocks that had sat in their
+      boxes since a 2010 trip to Germany. Listing the first one by hand meant
+      researching the maker, writing it up, photographing everything and
+      clicking through a dozen eBay screens.
+
+      Doing that once is fine. Doing it for a garage full of stuff is not.
+      Now it also runs the listings for my shop on Etsy.
+    tech: [Python, Claude, eBay and Etsy APIs]
+    page: true
+    draft: true
+
+  - id: arbitrage-radar
+    name: Arbitrage Radar
+    stage: building
+    private: true
+    status: In progress
+    description: >-
+      Checks a wholesale supplier's price list against Amazon and shows
+      which items would resell at a real profit, and what's changed since.
+    why: >-
+      I wanted to know whether reselling on Amazon really pays once every
+      fee is counted, before spending a dime on inventory.
+
+      It only reads: it never buys, lists or changes anything. It just keeps
+      watching and tells me what's worth a closer look.
+    tech: [Python, Keepa]
+    page: true
+    draft: true
+
+  - id: vellum-simulation
+    name: Vellum.Space
+    stage: building
+    private: true
+    status: Early days
+    description: >-
+      A space strategy game in a living universe with a real economy, drawn
+      in a pencil-sketch style. Right now, the simulation underneath it.
+    why: >-
+      I've wanted to build this game for a long time: a whole universe where
+      simulated traders set real supply and demand, and you can zoom from a
+      galaxy down to a single planet.
+
+      Right now it's the engine underneath. The goal is a living demo you can
+      open and just watch work.
+    tech: [Ruby on Rails, PostgreSQL]
+    page: true
+    draft: true
 
 # ── Ways to support ──────────────────────────────────────────────────────
 #  Listed in the order they appear. `primary: true` puts a method in the top

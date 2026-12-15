@@ -66,6 +66,41 @@ describe('config validation', () => {
     expect(joined(warnings)).not.toMatch(/"blog" has no description/);
   });
 
+  it('lets a ready tool link only to its code, and a project in progress have no link at all', () => {
+    const cfg = good();
+    cfg.tools[0] = { id: 'my-tool', name: 'My Tool', description: 'Does things.', repo: 'https://github.com/me/my-tool' };
+    cfg.tools.push({ id: 'secret', name: 'Secret', description: 'Soon.', stage: 'building', private: true });
+    const { errors, config } = check(cfg, { production: true });
+    expect(errors).toEqual([]);
+    expect(config.tools.map((t) => [t.stage, t.url, t.repo, t.private]))
+      .toEqual([['ready', null, 'https://github.com/me/my-tool', false], ['building', null, null, true]]);
+  });
+
+  it('rejects an unknown stage, a private project with a repo, and tech that is not a list', () => {
+    const cfg = good();
+    Object.assign(cfg.tools[0], { stage: 'done', private: true, repo: 'https://github.com/me/my-tool', tech: 'Ruby' });
+    const msg = joined(check(cfg).errors);
+    expect(msg).toMatch(/stage "done" isn't one the hub knows/);
+    expect(msg).toMatch(/is private but has a repo link/);
+    expect(msg).toMatch(/tech should be a list/);
+  });
+
+  it('splits why into paragraphs at blank lines', () => {
+    const cfg = good();
+    cfg.tools[0].why = 'First paragraph, one line.\nSecond paragraph.';
+    cfg.tools[0].tech = ['Ruby', ' Rails '];
+    const { config } = check(cfg);
+    expect(config.tools[0].why).toEqual(['First paragraph, one line.', 'Second paragraph.']);
+    expect(config.tools[0].tech).toEqual(['Ruby', 'Rails']);
+  });
+
+  it('warns about a draft while working, and refuses to publish one', () => {
+    const cfg = good();
+    cfg.tools[0].draft = true;
+    expect(joined(check(cfg).warnings)).toMatch(/"my-tool" is still marked draft: true/);
+    expect(joined(check(cfg, { production: true }).errors)).toMatch(/"my-tool" is still marked draft: true/);
+  });
+
   it('rejects two tools with the same id', () => {
     const cfg = good();
     cfg.tools.push({ ...cfg.tools[0] });
