@@ -65,8 +65,6 @@ export function homePage(cfg) {
       path: '/',
       hero: homeHero(cfg),
       body,
-      script: '/hub.js',
-      widget: {},
     }),
   };
 }
@@ -89,7 +87,6 @@ export function supportPage(cfg, qr) {
       description: `Every way to leave a tip for ${cfg.brand.name}'s free tools: card, Ko-fi, Patreon and more. Always optional.`,
       path: '/support/',
       body,
-      script: '/hub.js',
       data: toolData(cfg),
     }),
   };
@@ -121,7 +118,6 @@ export function toolPage(cfg, tool) {
       description: tool.description || `${tool.name}, a free tool by ${cfg.brand.name}.`,
       path: `/tools/${tool.id}/`,
       body,
-      script: '/hub.js',
       widget: { tool: tool.id },
     }),
   };
@@ -198,6 +194,7 @@ export function demoPage(cfg) {
       path: '/demo/',
       body,
       noindex: true,
+      widget: false, // the body loads its own, with the corner button
     }),
   };
 }

@@ -8,16 +8,20 @@ import { socialIcons } from './icons.mjs';
  * @param {object} cfg - the checked config
  * @param {{title: string, description: string, path: string, body: string,
  *          section?: string, hero?: string, heading?: string,
- *          noindex?: boolean, script?: string, data?: object,
- *          widget?: {tool?: string}}} page
+ *          noindex?: boolean, data?: object,
+ *          widget?: {tool?: string} | false}} page
  *   `hero` replaces the page-title band (the home page uses it); `heading`
- *   is the title shown in that band. `widget` loads the Support widget with no
- *   corner button, for the page's big Support button to open.
+ *   is the title shown in that band. Every page loads /hub.js and the
+ *   Support widget with no corner button, for the heart in the header and
+ *   footer and the big Support buttons to open. `widget.tool` opens the
+ *   panel for that tool; `widget: false` leaves the widget out, for a page
+ *   that loads its own (the demo).
  */
 export function layout(cfg, page) {
   const { site, brand } = cfg;
   const title = page.title === site.title ? site.title : `${page.title} · ${site.title}`;
   const canonical = site.url + page.path;
+  const widget = page.widget === false ? null : page.widget || {};
   const band = page.hero ||
     `<section class="page-hero"><div class="wrap"><h1>${esc(page.heading || page.title)}</h1></div></section>`;
   return `<!doctype html>
@@ -36,7 +40,8 @@ ${brand.portrait ? `<meta property="og:image" content="${esc(site.url)}/images/$
 ${page.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-${page.data ? `<script type="application/json" id="hub-data">${JSON.stringify(page.data).replace(/</g, '\\u003c')}</script>\n` : ''}${page.script ? `<script src="${page.script}" defer></script>\n` : ''}<!-- ─── Optional visit counter ───────────────────────────────────────────
+${page.data ? `<script type="application/json" id="hub-data">${JSON.stringify(page.data).replace(/</g, '\\u003c')}</script>\n` : ''}<script src="/hub.js" defer></script>
+<!-- ─── Optional visit counter ───────────────────────────────────────────
      Off by default. To turn one on, paste its snippet into
      site → analytics_snippet in config.yml. Pick a cookie-free one.
      ─────────────────────────────────────────────────────────────────── -->
@@ -82,8 +87,8 @@ ${page.body}
     </div>
   </div>
 </footer>
-${page.widget ? `<script>window.supportHub=window.supportHub||function(){(supportHub.q=supportHub.q||[]).push(arguments)}</script>
-<script async src="/widget.js" data-position="none"${page.widget.tool ? ` data-tool="${esc(page.widget.tool)}"` : ''}></script>
+${widget ? `<script>window.supportHub=window.supportHub||function(){(supportHub.q=supportHub.q||[]).push(arguments)}</script>
+<script async src="/widget.js" data-position="none"${widget.tool ? ` data-tool="${esc(widget.tool)}"` : ''}></script>
 ` : ''}</body>
 </html>
 `;

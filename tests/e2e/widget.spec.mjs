@@ -356,6 +356,29 @@ test.describe('the hub site', () => {
     await expect(page.getByRole('dialog', { name: 'Support Test Tool' })).toBeVisible();
   });
 
+  test('the heart in the header opens the panel, like the blog\'s', async ({ page }) => {
+    await page.goto('/thanks/');
+    await page.waitForFunction(() => window.supportHub && window.supportHub.loaded === true);
+    await expect(page.locator('.trigger')).toHaveCount(0);
+    await page.locator('.site-header').getByRole('link', { name: 'Support my tools' }).click();
+    await expect(page.getByRole('dialog', { name: 'Support the tools' })).toBeVisible();
+    await expect(page).toHaveURL(/\/thanks\/$/);
+  });
+
+  test('on a tool page the footer heart opens the panel for that tool', async ({ page }) => {
+    await page.goto('/tools/test-tool/');
+    await page.waitForFunction(() => window.supportHub && window.supportHub.loaded === true);
+    await page.locator('footer').getByRole('link', { name: 'Support my tools' }).click();
+    await expect(page.getByRole('dialog', { name: 'Support Test Tool' })).toBeVisible();
+  });
+
+  test('if the widget can\'t load, the heart goes to the support page', async ({ page }) => {
+    await page.route('**/widget.js', (route) => route.abort());
+    await page.goto('/');
+    await page.locator('.site-header').getByRole('link', { name: 'Support my tools' }).click();
+    await expect(page).toHaveURL(/\/support\/$/);
+  });
+
   test('if the widget can\'t load, the Support button goes to the support page', async ({ page }) => {
     await page.route('**/widget.js', (route) => route.abort());
     await page.goto('/');
