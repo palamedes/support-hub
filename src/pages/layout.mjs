@@ -49,6 +49,7 @@ ${site.analytics_snippet}
     <a class="site-title" href="/">${esc(site.name)} <span>| ${esc(page.section || page.title)}</span></a>
     <nav class="nav-links" aria-label="Main">
       <a href="/#tools">Tools</a>
+      ${cfg.tools.some((t) => t.listed && t.stage === 'building') ? '<a href="/#building">Building</a>' : ''}
       <a href="/support/">Support</a>
       ${brand.blog_url ? `<a href="${esc(brand.blog_url)}">Blog</a>` : ''}
       ${brand.about_url ? `<a href="${esc(brand.about_url)}">About Me</a>` : ''}

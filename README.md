@@ -327,10 +327,39 @@ button simply isn't there and nothing breaks.
 5. Add [the widget](#adding-the-widget-to-a-tool) to the tool with
    `data-tool="photo-squisher"`.
 
-A site that uses the widget but isn't a tool, like the blog (`id: rsow`), gets
-an entry too, with `listed: false`. That keeps it off the home page's tool
-grid, while the widget and `?from=<id>` still use its `name` and
-`thanks_text`.
+A site that uses the widget but isn't a tool gets an entry too, with
+`listed: false`. That keeps it off the home page, while the widget and
+`?from=<id>` still use its `name` and `thanks_text`.
+
+### Projects, and why you built them
+
+The home page has two grids: **Tools you can use** (`stage: ready`, the
+default) and **What I'm building** (`stage: building`). A few more fields tell
+each project's story:
+
+```yaml
+- id: map-thing
+  name: Map Thing
+  stage: building         # in progress: no Open button, no tip section
+  private: true           # the code isn't public: says "Private for now"
+  status: In progress     # the small label over the name
+  description: Turns places into maps.
+  why: >-
+    The first paragraph of why I'm building it.
+
+    A blank line starts the next one.
+  tech: [Python, OpenStreetMap]
+  page: true
+```
+
+- A ready tool needs a `url` (where people open it) or a `repo` (its code on
+  GitHub); with only a repo, its button reads "Get <name> on GitHub".
+- `why` shows on the project's page, under "Why I built it" (ready) or "Why
+  I'm building it" (building). The card links there.
+- Without a `screenshot`, the card shows the name on a dark tile.
+- `draft: true` marks text written for you to check. It shows a "draft"
+  badge while you preview, and `npm run check` (so the live site) refuses to
+  build until the line is gone.
 
 ---
 

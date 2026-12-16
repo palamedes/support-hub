@@ -40,6 +40,8 @@ export const SOCIAL_TYPES = {
   patreon: 'Patreon',
 };
 const TOOL_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+// ready: people can use it now (the Tools grid). building: in progress (What I'm building).
+export const STAGES = ['ready', 'building'];
 
 export function loadConfigFile(file) {
   let text;
@@ -185,20 +187,48 @@ export function validateConfig(raw, opts = {}) {
       seen.add(id);
       const name = str(tool.name);
       if (!name) errors.push(`${label} needs a name.`);
+      const stage = str(tool.stage) || 'ready';
+      if (!STAGES.includes(stage)) {
+        errors.push(`${label} → stage "${stage}" isn't one the hub knows. Use ready (people can use it now) or building (still in progress).`);
+      }
       const url = str(tool.url);
-      if (!url) errors.push(`${label} has no url: the link people click to open or download the tool.`);
-      else if (PLACEHOLDER.test(url)) checkText(`${label} → url`, url);
-      else if (!isHttpUrl(url)) errors.push(`${label} → url "${url}" isn't a web address. It should start with https://`);
+      const repo = str(tool.repo);
+      const isPrivate = tool.private === true;
+      if (!url && !repo && stage === 'ready') {
+        errors.push(`${label} has no url or repo: the link people click to open or download the tool.`);
+      } else if (url && PLACEHOLDER.test(url)) checkText(`${label} → url`, url);
+      else if (url && !isHttpUrl(url)) errors.push(`${label} → url "${url}" isn't a web address. It should start with https://`);
+      if (repo && !isHttpUrl(repo)) errors.push(`${label} → repo "${repo}" isn't a web address. It should start with https://`);
+      if (isPrivate && repo) errors.push(`${label} is private but has a repo link. Remove the repo line, or private: true.`);
+      if (tool.tech != null && !Array.isArray(tool.tech)) {
+        errors.push(`${label} → tech should be a list, like [Python, llama.cpp].`);
+      }
+      const tech = Array.isArray(tool.tech) ? tool.tech.map(str).filter(Boolean) : [];
       const listed = tool.listed !== false;
       const description = str(tool.description);
       if (!description && listed) warnings.push(`${label} has no description, so its card will only show the name.`);
-      for (const k of ['name', 'description', 'thanks_text']) checkText(`${label} → ${k}`, tool[k]);
+      for (const k of ['name', 'description', 'thanks_text', 'why', 'status']) checkText(`${label} → ${k}`, tool[k]);
+      // Drafted text (written for Jason to check) shows a badge while you work,
+      // and can't be published.
+      const draft = tool.draft === true;
+      if (draft) {
+        (production ? errors : warnings).push(`${label} is still marked draft: true. Check its text, then remove that line.`);
+      }
       const screenshot = str(tool.screenshot);
       if (screenshot && opts.screenshotsDir && !fs.existsSync(path.join(opts.screenshotsDir, screenshot))) {
         errors.push(`${label}: the screenshot "${screenshot}" isn't in the screenshots folder. Check the file name, or remove the line.`);
       }
       tools.push({
-        id, name, description, url,
+        id, name, description,
+        url: url || null,
+        repo: repo || null,
+        stage,
+        status: str(tool.status) || null,
+        private: isPrivate,
+        tech,
+        // Paragraphs: a folded (>-) block keeps a blank line as a line break.
+        why: str(tool.why).split(/\n+/).map((p) => p.trim()).filter(Boolean),
+        draft,
         screenshot: screenshot || null,
         page: tool.page === true,
         listed,
