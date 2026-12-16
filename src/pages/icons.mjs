@@ -12,10 +12,15 @@ const PATHS = {
 
 export const icon = (type) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[type]}"/></svg>`;
 
-/** The row of social icons, ending with a heart that links to the support page. */
+/**
+ * The row of social icons, ending with a heart. Like the heart on
+ * randomstringofwords.com, it opens the Support panel when the widget has
+ * loaded (hub.js handles `data-open-support`) and is otherwise a plain link to
+ * the support page.
+ */
 export function socialIcons(cfg) {
   const links = cfg.brand.social.map((s) =>
     `<a class="social-icon" href="${s.url}" target="_blank" rel="noopener" aria-label="${s.label}">${icon(s.type)}</a>`);
-  links.push(`<a class="social-icon" href="/support/" aria-label="Support my tools">${icon('heart')}</a>`);
+  links.push(`<a class="social-icon" href="/support/" data-open-support aria-label="Support my tools">${icon('heart')}</a>`);
   return links.join('');
 }
